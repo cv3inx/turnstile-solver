@@ -38,7 +38,8 @@ All values are environment variables. Defaults in `.env.example`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `9988` | HTTP port |
+| `PORT` | `9988` | HTTP port (container) |
+| `SOLVER_HOST_PORT` | `9988` | Host port published by compose (maps to container 9988). Change this on a box that already uses 9988 without editing docker-compose.yml. |
 | `MAX_WORKERS` | `8` | Max concurrent browser tabs. Same sitekey is serialised; different sitekeys run in parallel. |
 | `MAX_BODY_BYTES` | `65536` | Max request body |
 | `LOG_LEVEL` | `INFO` | `DEBUG` adds per-step solve progress |

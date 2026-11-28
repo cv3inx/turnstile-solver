@@ -5,4 +5,4 @@ playwright==1.54.0
 # rejects the os/screen constraints we pass (InvalidConstraints at startup)
 camoufox[geoip]==0.5.6
 fpgen==1.2.1
-aiohttp>=3.10
+aiohttp==3.14.5

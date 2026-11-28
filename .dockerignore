@@ -9,3 +9,5 @@ README.md
 LICENSE
 ecosystem.config.js
 clientsend.py
+.env
+.env.*

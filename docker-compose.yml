@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # Cloudflare WARP as an HTTP/SOCKS proxy (not a gateway). solver + byparr
   # keep their own network and route outbound through warp:8080. Set
@@ -6,6 +12,7 @@ services:
     image: dublok/cloudflare-warp:latest
     container_name: violetics-warp
     restart: unless-stopped
+    logging: *default-logging
     environment:
       WARP_INSTANCES: "1"
       WARP_CONNECT_TIMEOUT: "30"
@@ -26,6 +33,7 @@ services:
     build: .
     container_name: violetics-solver
     restart: unless-stopped
+    stop_grace_period: 30s
     depends_on:
       warp:
         condition: service_healthy
@@ -36,7 +44,9 @@ services:
       # Publishing wider lets anyone hit the port directly, spoof
       # X-Forwarded-For and dodge the per-IP bans — only widen SOLVER_BIND
       # (in .env) with API_KEY set. e.g. SOLVER_BIND=0.0.0.0 for tailnet peers.
-      - "${SOLVER_BIND:-127.0.0.1}:9988:9988"
+      # Host port override: SOLVER_HOST_PORT (default 9988), so a box that
+      # already uses 9988 can remap without a local edit to this file.
+      - "${SOLVER_BIND:-127.0.0.1}:${SOLVER_HOST_PORT:-9988}:9988"
     environment:
       # Concurrent solves. Each headed Camoufox tab ~150-250MB + CPU; tune to
       # the box (4 vCPU / ~3GB free → ~12). Different sitekeys run in parallel
@@ -62,6 +72,7 @@ services:
       # seconds (not ms) — solver.py handles this.
       CHALLENGE_PROXY_URL: "http://byparr:8191"
       CHALLENGE_PROXY_KIND: "byparr"
+    logging: *default-logging
     volumes:
       - solver-profile:/tmp/ts_profile
       - solver-data:/data
@@ -81,6 +92,7 @@ services:
       LOG_LEVEL: "WARNING"
       TZ: "Asia/Jakarta"
     shm_size: "1gb"
+    logging: *default-logging
     healthcheck:
       test: ["CMD", "curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8191/docs"]
       interval: 30s

@@ -467,7 +467,7 @@ async def handle_solve(request: web.Request) -> web.Response:
         elapsed = time.time() - t0
         _emit_end(rid, elapsed, status, body)
         _record_event(path, status, elapsed, siteurl, body)
-        return web.json_response(body, status=status)
+        return web.json_response(body, status=status, headers={"X-Request-ID": rid})
 
     try:
         payload = await _read_payload(request)
@@ -496,7 +496,7 @@ async def handle_solve(request: web.Request) -> web.Response:
         body = {**body, "elapsed": round(elapsed, 2)}
         _emit_end(rid, elapsed, 200, body)
         _record_event(path, 200, elapsed, siteurl, body)
-        return web.json_response(body)
+        return web.json_response(body, headers={"X-Request-ID": rid})
     except asyncio.CancelledError:
         # Killed by a ban (or the connection went away). Close out the log
         # line so _req_ctx doesn't leak, then let the middleware answer.
@@ -686,7 +686,8 @@ def main():
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
     print(f"[solver] listening on http://0.0.0.0:{PORT}", flush=True)
-    web.run_app(app, host="0.0.0.0", port=PORT, print=None, access_log=None)
+    web.run_app(app, host="0.0.0.0", port=PORT, print=None, access_log=None,
+                shutdown_timeout=25)
 
 
 if __name__ == "__main__":
