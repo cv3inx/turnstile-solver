@@ -663,6 +663,10 @@ def main():
                  "camoufox", "playwright"):
         logging.getLogger(name).setLevel(logging.WARNING)
 
+    # Auth first (outer), then rate limit: an unauthenticated request is
+    # rejected before it is counted toward the per-IP window, so a caller
+    # without the key can't burn through a victim's rate budget or earn
+    # them a ban by replaying their X-Forwarded-For.
     app = web.Application(client_max_size=MAX_BODY_BYTES,
                           middlewares=[auth_middleware, ratelimit_middleware])
     log.info("anti-abuse: rate=%s/min/ip concurrency=%s/ip bypass=%d net(s)",
